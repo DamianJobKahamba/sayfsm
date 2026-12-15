@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Referral and Linkage Dashboard | Sample dashboard (synthetic data)</title>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<style>
+:root{--accent:#b45309;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--bg:#f4f6f8;--card:#ffffff;--soft:color-mix(in srgb,var(--accent) 10%,white)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#0b1220));color:#fff;padding:22px 28px}
+header h1{margin:0;font-size:22px;font-weight:650;letter-spacing:.1px}
+header p{margin:4px 0 0;opacity:.92}
+.pill{display:inline-block;background:#fff;color:var(--accent);font-weight:700;font-size:11px;letter-spacing:.6px;border-radius:99px;padding:3px 10px;margin-bottom:8px}
+.banner{background:#fff8e1;border-bottom:1px solid #f3e2a3;color:#6b5200;padding:9px 28px;font-size:13px}
+main{max-width:1280px;margin:0 auto;padding:18px 20px 40px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.filters label{display:flex;flex-direction:column;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;gap:4px}
+select,button{font:inherit}
+select{border:1px solid #cfd5dd;border-radius:8px;padding:6px 8px;background:#fff;min-width:130px;color:var(--ink)}
+button{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600}
+button.ghost{background:#fff;color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:4px solid var(--accent)}
+.kpi .v{font-size:28px;font-weight:700;line-height:1.1}
+.kpi .l{color:var(--muted);font-size:12px;margin-top:4px}
+.grid{display:grid;gap:14px;margin-bottom:14px}
+.g21{grid-template-columns:2fr 1fr}.g11{grid-template-columns:1fr 1fr}.g12{grid-template-columns:1fr 1.2fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.card h3{margin:0 0 2px;font-size:15px}
+.card .sub{color:var(--muted);font-size:12px;margin-bottom:8px}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.chart{width:100%;height:340px}
+.calc-row{display:grid;grid-template-columns:150px 1fr 70px;gap:8px;align-items:center;margin:7px 0}
+.calc-row .n{font-size:12px;font-weight:600}
+.calc-row .val{font-size:12px;text-align:right;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.prob{background:var(--soft);border-radius:12px;padding:14px;margin-top:10px;text-align:center}
+.prob .big{font-size:40px;font-weight:800;color:var(--accent);line-height:1}
+.bar{height:10px;background:#e6e9ee;border-radius:9px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.mq{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mq div{background:var(--soft);border-radius:10px;padding:10px}
+.mq b{display:block;font-size:20px}
+.note{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#f9fafb;color:var(--muted);font-weight:600}
+.scroll{overflow:auto;max-height:380px}
+.badge{display:inline-block;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700}
+.ok{background:#dcfce7;color:#166534}.warn{background:#fef3c7;color:#92400e}
+footer{max-width:1280px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:12px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.g21,.g11,.g12{grid-template-columns:1fr}.calc-row{grid-template-columns:110px 1fr 60px}}
+</style>
+</head>
+<body>
+<header>
+  <span class="pill">SAMPLE · SYNTHETIC DATA</span>
+  <h1>SAYFSM: Referral and Linkage Dashboard</h1>
+  <p>Outcome tracked: <b>Completed referral within 30 days</b> &nbsp;·&nbsp; Prepared by Wilberforce Technologies</p>
+</header>
+<div class="banner"><b>Illustrative demo only.</b> Every record on this page is computer-generated. It is not SAYFSM's data and says nothing about its real results. It shows how your own data could look in a dashboard and a model.</div>
+<main>
+  <div class="filters" id="filters"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid g21">
+    <div class="card"><h3>Trend over time</h3><div class="sub" id="trendSub"></div><div id="trend" class="chart"></div></div>
+    <div class="card">
+      <div class="top"><div><h3>Breakdown by group</h3><div class="sub">Outcome rate by category (groups under 10 records are hidden)</div></div><select id="bdVar"></select></div>
+      <div id="breakdown" class="chart"></div>
+    </div>
+  </div>
+
+  <div class="grid g11">
+    <div class="card">
+      <div class="top"><div><h3>Outcome by measured value</h3><div class="sub">Records grouped into five equal-size bands</div></div><select id="numVar"></select></div>
+      <div id="numchart" class="chart"></div>
+    </div>
+    <div class="card"><h3>What predicts the outcome? (logistic regression)</h3><div class="sub">Odds ratios with 95% confidence intervals. Right of 1 = higher odds of the outcome; left = lower. Fitted on all synthetic records.</div><div id="forest" class="chart"></div></div>
+  </div>
+
+  <div class="grid g12">
+    <div class="card">
+      <h3>Probability calculator</h3>
+      <div class="sub">Pick a profile and see the model's estimated probability of: <b>Completed referral within 30 days</b></div>
+      <div id="calc"></div>
+      <div class="prob"><div class="big" id="probBig">-</div><div class="note" id="probNote"></div><div class="bar"><i id="probBar"></i></div></div>
+      <div style="margin-top:10px"><button class="ghost" id="reset">Reset to typical profile</button></div>
+    </div>
+    <div class="card">
+      <h3>What this would help you decide</h3>
+      <p style="margin:6px 0 12px">Which clients are least likely to complete a referral to testing, prevention or care within 30 days, and which referral routes work best? Case managers could prioritise follow-up and show funders where the gaps are.</p>
+      <h3 style="margin-top:6px">Model check</h3>
+      <div class="mq" id="mq"></div>
+      <p class="note" style="margin-top:10px">Results are associations in the data, not proof of cause. Before running a model on real data we check sample size, missing data and whether the outcome is recorded consistently.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><div><h3>Records (filtered)</h3><div class="sub" id="tblSub"></div></div><button id="dl">Download filtered CSV</button></div>
+    <div class="scroll"><table id="tbl"></table></div>
+  </div>
+</main>
+<footer>
+  Sample built with synthetic data by Wilberforce Technologies. Generated with a fixed random seed; the data and the regression script are in this repository. Replace <code>mock_data.csv</code> with a de-identified extract to run it on real records. No real person or client is represented.
+</footer>
+
+<script type="application/json" id="payload">{"org":"SAYFSM","noun":"clients referred","outcomeShort":"Referral completed in 30 days","outcomeKey":"referral_completed_30d","months":["Jan 2025","Feb 2025","Mar 2025","Apr 2025","May 2025","Jun 2025","Jul 2025","Aug 2025","Sep 2025","Oct 2025","Nov 2025","Dec 2025","Jan 2026","Feb 2026","Mar 2026","Apr 2026","May 2026","Jun 2026","Jul 2026","Aug 2026","Sep 2026","Oct 2026","Nov 2026","Dec 2026"],"cats":[{"key":"language","label":"Language","levels":["English","Swahili","French","Somali","Other"]},{"key":"referral_type","label":"Referral type","levels":["Medical","Prevention / PrEP","Social support","Mental health"]},{"key":"source","label":"Referral source","levels":["Testing event","Walk-in","Partner referral","Community outreach"]},{"key":"insurance","label":"Insurance","levels":["Insured","Uninsured","Unknown"]}],"nums":[{"key":"age","label":"Age","unit":"years","min":16,"max":70,"int":true,"mean":33.5486,"sd":10.4083},{"key":"contacts_2wk","label":"Case-management contacts in first 2 weeks","unit":"contacts","min":0,"max":8,"int":true,"mean":2.5157,"sd":1.4769}],"rows":[[10,3,3,2,1,49,2,1],[3,2,2,1,0,43,3,1],[13,4,0,0,0,42,4,1],[14,2,0,3,0,18,0,0],[5,0,2,0,0,31,1,1],[19,1,0,2,0,26,3,1],[6,1,1,1,1,26,0,0],[7,0,2,3,0,23,0,0],[2,4,3,2,0,37,2,1],[16,0,3,0,1,46,5,1],[15,1,0,2,0,49,3,1],[11,4,1,2,0,22,0,0],[8,2,1,3,2,36,0,0],[21,3,3,2,0,29,3,1],[19,0,2,0,0,28,5,1],[13,2,3,0,0,32,2,1],[14,1,2,2,1,31,2,1],[23,4,2,2,0,42,4,1],[1,4,2,0,1,34,1,0],[5,2,3,0,1,26,1,1],[3,4,0,1,0,36,1,1],[2,3,0,3,2,47,4,1],[10,0,2,2,1,16,0,0],[8,2,0,0,0,16,3,1],[20,4,0,2,0,16,3,1],[18,0,0,2,0,29,2,1],[23,2,2,2,0,28,4,1],[12,0,3,2,2,36,0,0],[10,1,2,0,2,41,5,1],[22,3,0,0,2,39,5,1],[16,1,3,1,0,46,1,1],[23,4,1,0,0,48,0,0],[13,1,1,3,0,28,4,0],[22,3,1,2,0,36,5,1],[3,0,1,1,1,16,3,0],[3,1,3,2,0,62,3,1],[13,4,0,2,0,18,1,1],[14,3,2,3,0,52,6,1],[23,3,0,0,0,38,2,0],[17,1,0,2,0,24,3,1],[6,2,3,2,0,37,1,0],[22,2,1,1,0,43,3,1],[16,1,1,0,1,25,0,1],[3,2,2,0,0,35,3,1],[7,1,0,0,0,30,1,1],[14,1,2,2,0,35,2,1],[19,1,0,3,1,27,2,1],[1,2,1,3,0,26,1,0],[7,2,1,0,0,29,0,1],[17,3,1,3,0,35,2,1],[15,2,1,2,1,37,1,0],[13,4,2,1,0,33,5,0],[11,4,0,3,1,48,5,0],[3,0,3,2,0,22,3,1],[19,3,1,0,2,60,4,1],[2,4,2,0,0,16,3,1],[7,2,0,3,2,48,1,0],[12,0,0,2,1,49,4,1],[7,4,1,0,1,32,2,1],[11,3,1,0,1,29,1,1],[9,1,0,3,1,35,3,1],[12,1,0,0,1,16,2,0],[23,0,0,0,1,32,4,1],[23,1,2,1,0,26,3,1],[7,1,1,0,1,53,2,1],[23,0,2,1,2,39,3,0],[17,0,1,0,0,19,1,1],[7,0,3,0,0,41,1,0],[22,0,1,2,1,35,4,1],[1,1,0,2,0,42,4,1],[6,2,3,0,1,33,3,1],[7,3,0,2,0,47,4,1],[11,3,2,3,1,43,1,0],[19,1,1,0,0,32,2,0],[14,2,0,3,1,33,1,1],[6,2,0,2,1,31,5,1],[23,0,2,2,1,31,5,1],[3,2,2,2,0,41,2,1],[20,1,2,2,0,32,1,0],[14,2,0,2,1,19,0,1],[14,4,2,0,2,25,1,0],[16,0,3,2,2,32,1,1],[23,0,0,0,1,43,2,0],[4,1,3,1,0,33,4,1],[21,0,0,2,0,40,2,1],[1,4,1,0,2,27,4,1],[18,3,1,1,0,27,0,0],[3,0,2,0,0,42,4,1],[5,1,3,2,1,23,1,1],[5,4,0,0,0,31,3,1],[18,0,0,0,1,33,2,1],[8,3,0,1,0,29,2,0],[19,1,0,0,0,48,1,1],[13,0,0,0,1,41,1,1],[22,4,1,0,1,21,4,0],[21,2,0,1,1,39,3,1],[13,1,1,3,2,32,2,1],[8,0,2,0,0,40,4,1],[4,4,1,1,1,38,3,1],[15,0,1,1,0,40,0,1],[16,2,1,0,0,44,1,0],[15,2,2,0,0,21,1,1],[21,1,0,3,0,39,3,1],[6,4,0,1,1,31,1,1],[18,4,0,1,0,30,5,1],[13,3,1,3,0,23,3,0],[16,0,2,1,0,27,5,1],[23,4,0,0,0,55,4,1],[20,4,2,1,0,16,2,1],[23,4,3,1,1,40,3,0],[11,4,0,1,1,29,3,1],[10,2,2,3,1,33,2,0],[15,0,1,0,1,16,0,1],[19,1,1,2,0,43,4,1],[23,1,1,2,0,24,2,0],[8,2,0,2,0,23,4,1],[14,3,3,2,1,17,4,1],[19,3,0,2,2,56,3,1],[21,1,0,1,0,16,2,0],[9,3,0,1,1,41,5,1],[3,0,3,2,0,25,0,1],[18,1,1,1,0,21,3,1],[8,3,0,1,1,29,2,1],[1,2,0,1,0,30,2,1],[8,0,1,0,2,53,2,0],[4,4,1,0,0,32,2,1],[20,3,0,2,0,16,1,0],[15,1,1,0,0,39,4,1],[2,1,1,2,1,27,4,1],[5,3,2,3,2,35,3,0],[1,0,2,0,0,21,1,1],[7,1,0,1,0,49,3,1],[23,1,2,2,0,16,1,0],[16,4,0,0,0,31,6,1],[1,0,1,1,0,34,1,1],[7,0,2,2,0,29,4,1],[5,2,0,0,0,26,3,1],[7,1,1,0,0,16,4,1],[9,0,0,1,1,17,2,0],[19,2,1,0,0,16,1,1],[11,1,2,0,1,29,0,1],[2,2,3,2,1,33,2,1],[22,3,2,3,0,32,3,1],[0,2,3,0,0,26,2,1],[1,3,2,0,0,16,1,1],[19,0,1,0,0,16,3,1],[23,0,0,0,0,45,3,1],[21,1,1,1,2,16,2,1],[10,0,0,2,0,32,0,1],[16,0,2,2,1,39,3,1],[2,2,0,3,0,39,3,0],[15,0,2,0,1,47,1,0],[5,4,0,1,1,48,3,0],[21,2,2,1,2,31,2,1],[12,3,0,3,0,26,2,0],[12,1,0,2,0,43,4,1],[8,4,0,1,0,16,1,1],[2,2,2,0,1,37,3,1],[23,3,1,3,0,27,1,0],[9,3,2,0,2,49,3,1],[16,1,1,1,1,37,1,1],[10,0,0,1,1,31,2,0],[5,1,3,3,0,29,0,0],[20,1,2,2,0,48,3,1],[16,3,0,0,0,34,2,0],[14,1,0,2,0,18,3,1],[1,1,0,3,1,20,1,0],[1,0,0,3,1,46,2,1],[13,1,1,2,0,29,2,1],[15,0,1,1,0,25,2,1],[22,1,1,3,0,40,3,1],[20,4,1,0,0,37,3,0],[18,3,1,2,1,35,2,0],[1,1,1,1,0,64,3,1],[20,1,2,1,1,31,3,1],[22,0,0,2,0,24,4,1],[9,1,0,3,0,21,1,0],[1,4,0,3,1,34,2,0],[19,0,0,3,1,38,1,0],[16,3,1,2,0,22,2,1],[6,2,1,3,0,56,1,1],[8,4,1,2,0,20,1,1],[13,3,0,3,1,36,1,0],[12,0,3,0,2,41,3,1],[5,4,0,2,1,36,3,0],[4,4,3,1,1,30,4,1],[8,0,3,3,0,42,2,1],[4,1,1,2,0,38,2,1],[10,0,0,0,2,16,3,0],[6,1,0,0,2,55,2,0],[15,4,0,0,0,25,0,0],[19,3,0,2,0,29,2,0],[0,2,0,0,0,45,3,1],[20,1,0,0,2,53,3,1],[8,0,0,2,0,34,3,1],[18,0,0,1,1,16,1,0],[6,1,1,2,0,46,3,1],[8,1,2,0,0,31,1,1],[8,3,0,0,1,24,1,1],[8,3,1,3,1,38,2,1],[9,3,1,0,0,52,0,1],[10,0,0,1,0,27,2,1],[15,2,0,1,1,33,1,1],[3,2,2,2,0,27,1,1],[10,2,3,0,0,43,3,0],[9,1,0,3,0,55,3,1],[7,2,1,0,0,24,1,0],[13,3,0,2,1,29,4,1],[23,4,1,1,1,36,3,0],[7,0,0,1,1,16,4,1],[9,0,3,3,0,30,3,1],[3,3,0,2,0,45,3,0],[0,2,1,3,0,21,1,1],[2,0,3,3,2,41,3,1],[0,0,1,0,2,33,2,1],[10,3,2,0,0,50,3,0],[5,1,2,3,1,38,1,1],[12,3,1,1,1,38,5,1],[18,4,2,0,0,27,4,1],[7,1,1,0,1,38,1,1],[7,3,3,0,0,37,0,0],[0,1,0,0,0,51,4,1],[4,3,0,0,0,36,3,0],[11,1,0,0,0,27,2,1],[8,0,2,3,1,40,1,0],[22,1,0,0,1,40,4,1],[19,2,3,1,0,32,3,0],[13,4,0,1,1,22,3,1],[5,1,2,2,0,40,6,1],[11,1,0,0,0,35,5,1],[5,4,1,3,0,25,4,1],[10,3,3,2,1,32,3,1],[2,0,0,2,0,44,1,0],[7,2,1,0,0,39,3,1],[0,1,0,0,1,23,4,1],[14,0,2,0,0,42,1,1],[18,1,2,2,0,49,4,1],[4,4,0,1,0,33,1,1],[8,2,2,2,0,16,1,1],[21,2,1,3,0,35,2,1],[9,2,0,2,0,35,3,1],[10,4,3,1,0,18,4,1],[20,1,0,0,0,34,1,1],[15,0,2,2,2,30,0,1],[0,1,3,1,1,39,3,1],[1,0,3,1,0,29,1,1],[21,1,1,3,1,40,5,1],[8,4,0,0,1,31,3,1],[13,1,0,1,0,53,3,1],[3,1,1,1,0,22,5,1],[19,3,1,0,1,21,4,1],[4,3,2,2,1,46,3,0],[10,0,1,0,0,16,4,1],[15,4,0,2,1,45,1,0],[14,3,3,0,1,53,4,1],[15,0,0,2,1,49,3,1],[12,0,2,2,0,22,3,1],[15,0,3,3,0,30,4,1],[19,4,2,0,0,30,2,0],[7,3,1,2,0,35,3,1],[6,4,0,3,2,25,0,0],[20,3,1,0,2,28,4,1],[22,1,0,0,0,47,5,1],[18,4,2,0,0,25,4,1],[23,0,2,0,1,32,2,1],[14,2,2,3,0,24,5,1],[6,2,0,1,1,16,1,1],[9,3,1,2,0,37,2,0],[0,4,0,1,2,42,2,0],[17,4,0,0,1,38,3,1],[19,0,1,3,0,48,5,1],[6,0,3,1,0,32,2,0],[18,1,2,2,0,30,1,1],[5,3,0,0,0,37,3,1],[20,1,1,1,0,18,3,1],[0,4,1,3,0,18,4,1],[17,4,2,1,0,29,2,1],[17,2,3,2,0,23,1,0],[9,4,1,2,1,27,4,1],[3,3,3,3,0,16,1,0],[4,1,1,2,1,16,4,0],[7,3,3,0,1,43,3,1],[18,3,0,2,0,32,5,1],[11,3,0,2,0,31,1,1],[16,0,3,0,0,37,3,1],[11,0,3,2,0,21,2,1],[7,1,2,3,1,39,7,1],[19,3,0,0,0,30,4,1],[10,4,1,2,0,53,4,0],[3,0,2,0,0,52,2,1],[0,0,2,2,2,44,3,1],[14,1,1,0,1,30,2,1],[19,1,0,0,0,29,4,1],[12,0,3,1,0,46,3,1],[13,1,3,3,0,30,2,0],[5,1,1,3,0,33,2,1],[18,3,1,3,0,52,2,1],[7,3,0,1,0,24,1,1],[11,1,1,0,1,23,1,1],[9,1,2,2,0,27,3,0],[20,1,2,0,0,16,2,0],[2,2,3,0,0,16,3,1],[2,4,0,0,1,41,3,1],[1,1,1,0,0,37,2,1],[1,0,1,2,0,26,2,0],[3,0,0,3,2,34,0,1],[10,0,0,0,0,24,1,0],[9,1,0,0,2,48,0,0],[16,0,0,1,1,38,1,1],[20,4,0,3,0,42,1,1],[6,1,1,0,0,31,2,1],[7,3,1,2,0,27,2,1],[16,3,1,1,1,19,2,0],[19,0,0,3,0,31,3,1],[7,1,1,3,0,43,3,1],[21,4,0,2,0,30,4,1],[21,0,2,0,1,32,0,0],[5,0,0,3,1,22,0,1],[5,0,3,1,2,22,2,1],[19,1,1,1,0,32,0,1],[8,4,2,1,0,21,2,1],[11,4,3,1,1,44,4,1],[5,1,0,0,1,17,2,1],[12,2,3,2,0,45,5,1],[10,1,1,0,0,36,2,1],[18,3,0,0,2,42,2,1],[18,1,0,0,0,31,4,1],[11,1,3,0,0,60,2,1],[5,3,1,2,1,35,3,1],[15,2,1,2,2,43,3,0],[17,2,2,0,2,32,0,0],[3,0,0,0,0,46,1,0],[12,1,2,0,0,38,6,1],[1,2,3,2,2,38,0,1],[21,0,2,2,0,34,3,1],[20,3,0,0,0,16,1,1],[13,2,1,0,0,37,3,1],[12,0,0,2,1,26,0,0],[8,3,0,2,0,51,2,1],[1,1,1,0,0,27,4,1],[15,0,0,0,0,35,4,1],[18,3,1,3,0,41,4,1],[1,3,0,2,0,26,3,0],[18,0,2,3,1,65,2,1],[8,0,1,1,2,31,1,1],[6,3,2,1,1,42,2,1],[18,4,0,0,1,32,4,1],[16,3,0,0,1,30,2,1],[18,2,0,2,2,22,3,1],[23,0,0,0,0,37,7,1],[15,0,2,1,0,32,2,1],[14,0,0,2,0,41,4,1],[0,3,2,0,0,43,3,1],[21,4,3,0,1,47,0,1],[13,0,0,1,0,29,6,1],[2,1,2,2,0,25,6,1],[14,4,0,0,1,16,3,1],[2,4,0,3,0,52,2,1],[15,1,2,1,0,26,3,1],[8,0,0,2,2,39,3,0],[7,2,0,3,0,21,2,0],[3,3,0,0,1,37,4,0],[21,0,2,2,1,46,2,1],[23,3,2,2,0,44,2,1],[11,0,3,0,0,33,3,1],[4,0,0,3,2,24,4,1],[4,3,2,2,1,43,2,1],[11,0,0,0,0,31,2,1],[9,1,3,0,1,39,6,1],[1,3,0,0,0,35,3,1],[0,2,2,1,1,18,4,1],[1,0,2,0,0,31,2,0],[5,3,0,0,0,63,4,1],[18,1,2,1,0,44,5,1],[9,0,0,0,0,35,1,0],[16,3,1,3,0,47,5,1],[8,0,2,3,1,26,0,1],[9,0,3,0,0,36,2,1],[21,1,0,0,0,60,3,0],[19,0,1,2,1,42,3,0],[20,2,0,1,0,33,2,0],[17,0,0,0,0,27,1,0],[16,1,0,2,1,45,4,1],[12,3,0,0,1,40,3,1],[20,0,1,2,0,16,1,1],[18,1,0,0,2,34,0,0],[12,3,1,0,1,32,5,0],[14,2,0,3,0,35,1,0],[9,0,0,0,0,24,5,1],[1,0,2,2,1,42,1,1],[12,3,0,1,1,34,1,0],[6,3,0,0,0,49,5,1],[0,0,0,3,0,24,3,1],[12,1,0,1,0,16,1,1],[18,1,2,2,0,33,6,1],[7,1,0,0,0,30,5,1],[6,2,3,1,1,34,2,1],[13,3,1,3,1,56,5,1],[5,4,0,0,1,31,2,0],[15,2,0,0,0,26,0,1],[1,1,1,3,0,32,0,0],[7,3,1,0,0,32,0,0],[23,4,2,0,0,42,3,1],[14,1,0,2,0,34,3,0],[2,1,1,0,1,46,4,1],[6,2,0,1,1,21,0,1],[0,0,1,2,0,31,5,1],[16,2,0,0,0,37,6,1],[20,1,0,2,0,40,4,1],[0,3,2,2,0,23,3,1],[14,0,0,3,1,28,5,1],[23,0,3,3,0,23,4,1],[11,1,1,3,1,28,4,1],[12,1,0,2,0,41,1,1],[10,2,0,2,1,41,0,1],[9,4,2,0,0,29,4,1],[4,0,0,1,1,18,0,1],[10,4,1,2,0,25,3,1],[0,4,1,2,0,44,2,1],[3,4,3,2,1,31,5,1],[21,0,2,2,1,42,0,1],[22,3,3,3,0,50,4,0],[1,3,0,2,0,44,4,1],[11,2,1,1,0,23,1,1],[3,0,1,0,0,39,4,1],[11,2,2,2,1,38,1,1],[19,2,3,1,1,41,2,1],[2,3,1,0,1,27,4,1],[11,2,0,0,1,16,5,1],[11,1,2,2,0,49,3,1],[12,4,1,0,0,35,3,0],[6,1,0,2,2,30,4,0],[23,2,0,1,0,31,1,1],[10,3,0,2,0,70,0,1],[23,2,1,0,1,25,2,1],[16,1,3,0,1,44,5,1],[21,0,0,1,1,31,3,1],[17,0,1,3,1,37,1,1],[21,3,2,3,1,38,3,0],[5,3,2,1,0,44,4,1],[15,2,0,1,1,31,3,1],[11,4,1,3,1,46,6,1],[14,3,0,3,0,37,5,1],[21,4,0,3,1,42,0,0],[9,3,0,1,2,16,5,1],[14,1,2,2,0,27,1,1],[21,3,3,2,0,40,2,1],[6,3,2,0,0,22,4,1],[7,1,2,2,2,40,1,1],[3,0,2,0,1,27,0,0],[12,1,2,1,0,45,3,1],[4,0,1,1,0,28,3,1],[8,1,2,3,0,34,3,1],[8,3,0,3,0,39,1,1],[20,2,1,1,1,53,2,1],[3,3,3,1,1,24,3,1],[2,1,0,2,1,22,2,0],[18,4,3,0,0,26,3,1],[10,2,3,0,0,35,3,1],[22,3,1,1,1,39,0,0],[22,0,1,0,2,47,6,1],[23,0,1,0,1,33,1,1],[8,0,3,0,0,39,1,0],[16,0,1,3,0,40,1,0],[15,0,0,1,1,29,2,1],[12,4,0,2,1,16,3,1],[11,1,3,0,0,27,0,1],[19,0,1,1,1,57,5,1],[10,0,0,3,0,19,1,1],[10,2,0,3,1,31,1,1],[2,2,1,2,0,50,3,1],[0,1,2,1,0,19,2,1],[7,4,3,2,1,31,4,1],[23,0,2,2,1,28,2,0],[0,0,3,3,0,38,3,1],[2,2,0,3,0,22,2,0],[4,0,0,2,0,27,2,0],[1,3,0,2,0,36,2,0],[16,0,3,1,1,46,2,0],[18,1,3,3,0,28,2,0],[6,2,1,1,1,34,2,1],[13,0,3,0,1,37,3,1],[19,0,0,3,2,38,2,1],[15,1,0,1,0,22,2,1],[17,2,2,2,0,37,3,0],[15,1,0,2,0,50,1,0],[21,4,2,3,1,43,1,1],[10,4,1,3,1,23,2,0],[14,1,0,2,2,39,2,1],[1,0,2,0,1,38,2,0],[21,0,0,3,2,38,3,1],[12,2,0,0,0,25,2,1],[14,0,3,2,1,32,5,1],[23,0,0,2,0,23,3,1],[4,0,1,1,0,16,2,0],[12,2,0,1,0,33,3,1],[9,4,2,0,0,32,2,0],[20,1,2,0,0,41,4,0],[15,0,3,2,1,23,0,0],[21,3,0,2,0,20,4,1],[8,4,0,2,1,32,2,0],[16,1,2,2,0,27,0,1],[11,1,0,3,0,16,4,1],[4,2,0,0,0,52,3,1],[4,2,3,1,1,45,1,0],[22,3,0,3,1,17,3,0],[23,2,0,0,0,16,2,1],[19,0,0,3,1,23,4,1],[15,1,0,2,0,34,4,1],[19,0,0,3,1,23,3,1],[14,0,0,2,0,31,4,1],[1,0,1,0,0,51,2,1],[10,3,0,0,0,67,2,1],[20,0,3,2,0,32,2,1],[6,1,1,3,0,19,3,1],[15,2,3,0,1,28,2,1],[22,1,0,3,1,41,2,0],[14,2,1,0,0,49,2,1],[4,4,2,1,0,33,2,1],[2,4,2,2,1,21,1,1],[13,0,1,0,0,30,2,1],[18,1,1,2,1,35,2,1],[19,1,1,3,0,29,6,1],[18,3,0,0,1,27,0,0],[15,0,2,0,0,22,2,0],[6,1,0,3,0,31,5,1],[3,0,2,3,1,29,3,1],[3,0,1,0,0,42,1,1],[4,2,0,2,2,44,0,0],[16,0,0,1,0,39,2,1],[10,3,1,0,1,46,3,0],[4,0,3,3,0,40,4,1],[2,0,3,0,1,21,4,1],[10,0,3,0,0,16,3,1],[22,4,0,0,1,45,1,0],[17,4,2,1,1,44,2,0],[21,3,0,2,1,39,2,1],[11,3,0,0,1,16,3,1],[8,0,0,2,0,33,2,1],[18,1,0,3,0,37,2,1],[12,0,1,2,0,36,3,1],[4,2,1,0,0,19,2,1],[17,3,1,0,0,53,4,0],[20,1,1,1,0,33,3,1],[22,1,0,2,1,31,0,1],[13,2,0,3,2,39,1,0],[3,0,0,1,0,41,2,1],[12,0,0,1,2,38,2,1],[5,2,0,3,0,26,4,1],[2,3,3,0,1,28,3,0],[17,1,1,3,1,37,2,0],[13,2,1,3,1,16,4,1],[9,0,0,1,0,28,4,1],[9,2,1,2,1,42,1,1],[5,0,2,0,0,26,5,1],[21,0,3,1,0,16,3,1],[2,0,0,3,1,39,2,0],[3,0,0,0,0,40,3,1],[1,2,2,2,0,34,2,0],[13,4,3,2,2,42,3,1],[9,0,1,3,0,38,2,1],[11,3,0,3,0,26,2,0],[1,1,0,0,2,16,3,1],[22,1,3,0,1,21,0,1],[10,2,1,1,0,24,2,1],[20,1,1,0,0,29,3,1],[7,1,1,0,2,42,3,1],[11,0,3,2,0,45,0,1],[7,4,0,1,0,16,5,1],[20,1,1,2,1,16,4,0],[21,2,2,1,0,47,1,0],[13,0,1,0,0,33,3,0],[19,1,3,2,0,26,1,0],[2,0,2,0,1,42,1,1],[14,0,1,3,2,33,1,0],[2,1,0,0,1,40,4,1],[11,4,3,1,1,16,2,1],[9,2,0,0,1,31,4,0],[17,0,0,0,1,31,1,1],[22,1,0,3,1,38,5,1],[6,0,1,2,1,53,5,1],[18,2,3,1,0,16,3,1],[15,0,3,0,1,27,4,0],[21,2,1,3,0,52,3,1],[21,3,1,2,0,39,2,0],[22,1,3,3,0,54,3,1],[19,1,0,3,1,34,6,0],[17,4,2,0,0,33,0,1],[15,0,2,3,0,45,3,1],[9,4,1,2,0,39,4,1],[13,0,2,0,1,44,1,0],[6,2,1,1,0,42,0,1],[12,1,1,1,0,26,5,1],[18,4,2,3,1,36,5,1],[20,0,0,3,0,36,0,0],[19,2,3,2,0,28,1,1],[13,1,2,3,1,29,1,0],[22,0,2,3,1,16,3,0],[23,2,1,2,2,29,2,1],[15,4,2,2,1,30,3,1],[17,0,3,3,1,24,5,1],[20,0,2,3,0,27,0,1],[1,3,0,0,1,51,3,1],[6,1,1,3,0,35,0,0],[9,3,1,3,0,25,3,1],[6,1,0,3,0,16,3,1],[22,0,3,1,1,48,3,1],[10,3,3,1,0,52,4,1],[22,4,2,2,0,22,4,1],[3,3,2,2,1,46,4,1],[4,3,1,2,1,30,2,1],[20,4,1,0,0,43,2,1],[15,4,3,3,1,30,1,0],[19,2,0,0,0,29,3,1],[3,0,0,0,0,28,2,1],[21,3,0,1,0,19,3,1],[4,4,0,1,0,41,2,1],[4,1,2,3,0,19,1,0],[12,4,2,0,0,30,3,1],[15,1,0,0,0,38,0,1],[0,0,0,2,1,29,2,0],[0,2,2,1,2,35,3,1],[16,2,1,0,0,43,1,1],[2,2,0,2,0,41,2,1],[21,3,0,3,0,31,1,1],[12,4,3,3,0,27,0,0],[17,0,0,1,1,41,3,0],[17,0,1,2,0,38,3,0],[5,0,0,1,0,39,3,0],[15,0,0,0,1,29,1,0],[21,2,1,0,0,54,2,1],[2,1,3,0,1,31,4,1],[20,0,0,3,2,37,2,1],[7,1,2,2,1,48,1,1],[3,1,1,0,1,27,0,0],[11,0,0,2,0,17,2,1],[23,0,3,3,0,22,3,1],[0,1,2,1,1,22,3,1],[14,4,1,3,0,39,2,1],[14,0,2,0,0,25,2,1],[2,3,0,1,0,58,5,1],[11,1,1,3,0,34,3,1],[11,1,1,3,1,28,2,1],[13,4,3,2,1,54,2,0],[13,4,2,0,1,23,0,0],[23,2,1,2,0,28,2,0],[13,3,3,2,1,43,3,0],[10,1,0,2,1,17,3,0],[21,4,3,2,1,39,3,1],[23,1,2,0,0,35,2,1],[20,4,0,3,0,33,4,1],[14,0,0,2,0,39,3,1],[5,4,3,0,1,26,3,1],[10,4,1,2,1,33,5,1],[2,3,2,2,1,59,4,1],[4,0,2,0,0,28,2,0],[18,0,0,3,0,26,4,1],[19,3,3,2,1,23,3,0],[1,0,0,2,0,32,1,1],[7,1,3,3,0,41,3,0],[5,2,2,2,1,38,3,0],[6,2,1,1,1,31,2,1],[18,3,1,1,1,44,3,1],[9,2,3,1,2,34,6,0],[20,2,0,2,0,19,4,1],[12,2,3,3,0,30,6,1],[8,1,0,1,2,16,5,1],[8,2,0,1,0,21,3,1],[10,4,0,2,1,36,1,1],[18,3,3,2,0,35,3,1],[14,0,3,0,0,25,4,1],[5,2,0,0,0,34,4,0],[17,0,2,2,0,28,3,1],[5,4,0,2,1,23,3,1],[10,4,0,0,0,36,4,1],[14,3,0,0,0,35,2,1],[14,4,3,3,2,45,4,0],[0,0,0,2,0,36,0,0],[17,0,2,2,2,44,2,1],[8,1,2,1,0,41,3,1],[21,1,2,2,0,30,3,1],[19,0,0,0,0,35,3,1],[2,2,2,2,0,31,3,1],[22,0,2,2,1,45,5,1],[5,3,0,2,0,36,0,1],[16,4,2,0,0,32,2,1],[18,2,1,0,2,28,2,1],[4,1,0,0,2,41,3,1],[2,1,2,2,2,37,3,1],[8,2,2,1,0,24,1,0],[12,1,2,0,1,42,4,1],[10,3,0,0,0,21,2,0],[13,2,2,2,2,38,2,0],[20,0,0,0,0,24,3,1],[21,1,2,3,0,34,4,1],[5,0,0,1,1,41,4,1],[5,0,1,1,1,41,0,1],[17,3,3,0,0,45,1,1],[3,1,1,0,0,47,3,1],[10,2,1,0,0,21,1,0]],"model":{"intercept":1.4584950020837417,"cat_beta":[[0.0,0.0962025934732459,-0.06837701432909468,-0.5519208921370908,-0.37750472564960663],[0.0,0.07506195588986778,0.016295895714154303,0.027820848170308936],[0.0,0.27996151764456856,-0.007397542675182552,-0.5510753956790225],[0.0,-0.40665940900970626,-0.5537863562390046]],"num_beta":[0.07431202312529264,0.6875732686522011],"cat_mode":[0,0,0,0],"terms":[{"label":"Language: Swahili vs English","lo":0.6551023475528135,"hi":1.8503392241643966,"or":1.100982093187327},{"label":"Language: French vs English","lo":0.5397839409194524,"hi":1.6158034096255007,"or":0.9339083103810251},{"label":"Language: Somali vs English","lo":0.33736815049416624,"hi":0.9828868482342535,"or":0.5758426157673904},{"label":"Language: Other vs English","lo":0.3906546344182079,"hi":1.203124527731625,"or":0.6855699618132178},{"label":"Referral type: Prevention / PrEP vs Medical","lo":0.6838365997232011,"hi":1.6992044840349876,"or":1.0779509342251632},{"label":"Referral type: Social support vs Medical","lo":0.629013401885234,"hi":1.6424589969883447,"or":1.016429398016728},{"label":"Referral type: Mental health vs Medical","lo":0.604358399039128,"hi":1.7493242621880303,"or":1.028211461955303},{"label":"Referral source: Walk-in vs Testing event","lo":0.7776948725726011,"hi":2.2509313449470634,"or":1.32307889616541},{"label":"Referral source: Partner referral vs Testing event","lo":0.6300917535671128,"hi":1.5637624497967877,"or":0.9926297517981527},{"label":"Referral source: Community outreach vs Testing event","lo":0.355617492371801,"hi":0.9340258112604825,"or":0.5763296945420996},{"label":"Insurance: Uninsured vs Insured","lo":0.45467753889412177,"hi":0.9751616752026087,"or":0.6658709413279656},{"label":"Insurance: Unknown vs Insured","lo":0.3164193673383354,"hi":1.044057036803437,"or":0.5747694033701523},{"label":"Age (per +1 SD = 10.4 years)","lo":0.8980961194875794,"hi":1.2918847845864507,"or":1.0771428465445698},{"label":"Case-management contacts in first 2 weeks (per +1 SD = 1.5 contacts)","lo":1.6366315054737148,"hi":2.4169498866657997,"or":1.9888831870344654}],"auc":0.7023995666881279,"n":700,"events_min":193,"nparams":14,"base_rate":0.7242857142857143}}</script>
+<script>
+const D=JSON.parse(document.getElementById('payload').textContent);
+const nC=D.cats.length,nN=D.nums.length,yi=1+nC+nN;
+const ACC=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+const pct=v=>(v*100).toFixed(1)+'%';
+const cfg={responsive:true,displayModeBar:false};
+const base={margin:{l:48,r:14,t:10,b:72},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'system-ui,Segoe UI,Arial',size:12,color:'#374151'}};
+const F={cats:D.cats.map(()=>-1),from:0,to:D.months.length-1};
+
+// filters
+(function(){
+  const f=document.getElementById('filters');let h='';
+  D.cats.forEach((c,k)=>{h+=`<label>${c.label}<select data-k="${k}"><option value="-1">All</option>${c.levels.map((l,i)=>`<option value="${i}">${l}</option>`).join('')}</select></label>`});
+  const mo=D.months.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+  h+=`<label>From<select id="from">${mo}</select></label><label>To<select id="to">${mo}</select></label><button class="ghost" id="clear">Clear filters</button>`;
+  f.innerHTML=h;
+  document.getElementById('to').value=D.months.length-1;
+  f.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{F.cats[+s.dataset.k]=+s.value;render()});
+  document.getElementById('from').onchange=e=>{F.from=+e.target.value;if(F.from>F.to){F.to=F.from;document.getElementById('to').value=F.to}render()};
+  document.getElementById('to').onchange=e=>{F.to=+e.target.value;if(F.to<F.from){F.from=F.to;document.getElementById('from').value=F.from}render()};
+  document.getElementById('clear').onclick=()=>{F.cats=D.cats.map(()=>-1);F.from=0;F.to=D.months.length-1;f.querySelectorAll('select[data-k]').forEach(s=>s.value=-1);document.getElementById('from').value=0;document.getElementById('to').value=F.to;render()};
+  const bd=document.getElementById('bdVar');bd.innerHTML=D.cats.map((c,k)=>`<option value="${k}">${c.label}</option>`).join('');bd.onchange=render;
+  const nv=document.getElementById('numVar');nv.innerHTML=D.nums.map((n,k)=>`<option value="${k}">${n.label}</option>`).join('');nv.onchange=render;
+})();
+
+function rows(){return D.rows.filter(r=>{if(r[0]<F.from||r[0]>F.to)return false;for(let k=0;k<nC;k++){if(F.cats[k]>=0&&r[1+k]!==F.cats[k])return false}return true})}
+const rate=a=>a.length?a.reduce((s,r)=>s+r[yi],0)/a.length:null;
+
+// numeric bands from all records
+const bands=D.nums.map((n,k)=>{const v=D.rows.map(r=>r[1+nC+k]).sort((a,b)=>a-b);const e=[];for(let q=0;q<=5;q++){e.push(v[Math.min(v.length-1,Math.floor(q*(v.length-1)/5))])}
+  const u=[...new Set(e)];return u});
+function bandIdx(k,x){const e=bands[k];for(let i=e.length-2;i>=0;i--){if(x>=e[i])return i}return 0}
+function bandLabel(k,i){const e=bands[k];const a=e[i],b=(i===e.length-2)?e[i+1]:e[i+1];const f=D.nums[k].int?(x=>Math.round(x)):(x=>x.toFixed(1));return i===e.length-2?`${f(a)}+`:`${f(a)}–${f(Math.max(a,b-(D.nums[k].int?1:0.1)))}`}
+
+function render(){
+  const R=rows();const r=rate(R);
+  // KPIs
+  const mean0=R.length?R.reduce((s,x)=>s+x[1+nC],0)/R.length:null;
+  const u0=D.nums[0];
+  document.getElementById('kpis').innerHTML=
+   `<div class="kpi"><div class="v">${R.length.toLocaleString()}</div><div class="l">${D.noun} in view</div></div>`+
+   `<div class="kpi"><div class="v">${r===null?'-':pct(r)}</div><div class="l">${D.outcomeShort}</div></div>`+
+   `<div class="kpi"><div class="v">${mean0===null?'-':mean0.toFixed(u0.int?1:1)}</div><div class="l">Average ${u0.label.toLowerCase()}${u0.unit?' ('+u0.unit+')':''}</div></div>`+
+   `<div class="kpi"><div class="v">${D.model.auc.toFixed(2)}</div><div class="l">Model AUC (0.5 = chance, 1 = perfect)</div></div>`;
+  // trend
+  const nm=D.months.length,cnt=Array(nm).fill(0),ev=Array(nm).fill(0);R.forEach(x=>{cnt[x[0]]++;ev[x[0]]+=x[yi]});
+  const xs=[],ys=[];for(let m=F.from;m<=F.to;m++){xs.push(D.months[m]);ys.push(cnt[m]>=5?ev[m]/cnt[m]*100:null)}
+  document.getElementById('trendSub').textContent=`${D.outcomeShort} by month (months with fewer than 5 records are left blank)`;
+  Plotly.react('trend',[{x:xs,y:ys,mode:'lines+markers',connectgaps:true,line:{color:ACC,width:2.5},marker:{size:6},hovertemplate:'%{x}<br>%{y:.1f}%<extra></extra>'}],
+   {...base,yaxis:{title:'%',rangemode:'tozero',gridcolor:'#eef0f3'},xaxis:{tickangle:-45,nticks:12}},cfg);
+  // breakdown
+  const bk=+document.getElementById('bdVar').value,c=D.cats[bk];
+  const g=c.levels.map((l,i)=>{const s=R.filter(x=>x[1+bk]===i);return {l,n:s.length,r:rate(s)}}).filter(o=>o.n>0).sort((a,b)=>(b.n>=10?b.r:-1)-(a.n>=10?a.r:-1));
+  Plotly.react('breakdown',[{type:'bar',orientation:'h',y:g.map(o=>o.l),x:g.map(o=>o.n>=10?o.r*100:0),marker:{color:ACC},text:g.map(o=>o.n>=10?pct(o.r)+' (n='+o.n+')':'n<10'),textposition:'auto',hovertemplate:'%{y}<br>%{text}<extra></extra>'}],
+   {...base,margin:{l:110,r:14,t:10,b:36},xaxis:{title:'%',range:[0,100],gridcolor:'#eef0f3'},yaxis:{autorange:'reversed'}},cfg);
+  // numeric
+  const nk=+document.getElementById('numVar').value,nb=bands[nk].length-1;
+  const bn=Array.from({length:nb},()=>[]);R.forEach(x=>bn[bandIdx(nk,x[1+nC+nk])].push(x));
+  Plotly.react('numchart',[{type:'bar',x:bn.map((a,i)=>bandLabel(nk,i)),y:bn.map(a=>a.length>=10?rate(a)*100:0),marker:{color:ACC},text:bn.map(a=>a.length>=10?pct(rate(a)):'n<10'),textposition:'outside',hovertemplate:'%{x}<br>%{text}<extra></extra>'}],
+   {...base,margin:{l:48,r:14,t:20,b:60},xaxis:{title:D.nums[nk].label+(D.nums[nk].unit?' ('+D.nums[nk].unit+')':'')},yaxis:{title:'%',range:[0,100],gridcolor:'#eef0f3'}},cfg);
+  // table
+  const hdr=['Period',...D.cats.map(c=>c.label),...D.nums.map(n=>n.label),D.outcomeShort];
+  const body=R.slice(0,15).map(x=>'<tr><td>'+D.months[x[0]]+'</td>'+D.cats.map((c,k)=>'<td>'+c.levels[x[1+k]]+'</td>').join('')+D.nums.map((n,k)=>'<td>'+x[1+nC+k]+'</td>').join('')+'<td>'+(x[yi]?'Yes':'No')+'</td></tr>').join('');
+  document.getElementById('tbl').innerHTML='<tr>'+hdr.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+body;
+  document.getElementById('tblSub').textContent=`Showing the first 15 of ${R.length.toLocaleString()} synthetic records in view`;
+}
+
+// forest plot (static)
+(function(){
+  const t=D.model.terms.slice().reverse();
+  Plotly.newPlot('forest',[{type:'scatter',mode:'markers',x:t.map(o=>o.or),y:t.map(o=>o.label),
+    error_x:{type:'data',symmetric:false,array:t.map(o=>o.hi-o.or),arrayminus:t.map(o=>o.or-o.lo),color:'#9ca3af',thickness:1.4},
+    marker:{size:8,color:t.map(o=>(o.lo>1||o.hi<1)?ACC:'#9ca3af')},
+    hovertemplate:'%{y}<br>OR %{x:.2f}<extra></extra>'}],
+   {...base,height:Math.max(300,t.length*26+60),margin:{l:230,r:14,t:10,b:40},xaxis:{type:'log',title:'Odds ratio (log scale)',gridcolor:'#eef0f3',tickvals:[0.1,0.25,0.5,1,2,4,8],ticktext:['0.1','0.25','0.5','1','2','4','8']},yaxis:{automargin:true,tickfont:{size:11}},
+    shapes:[{type:'line',x0:1,x1:1,yref:'paper',y0:0,y1:1,line:{color:'#374151',dash:'dot',width:1}}]},cfg);
+  document.getElementById('forest').style.height=Math.max(300,t.length*26+60)+'px';
+})();
+
+// model check
+(function(){
+  const m=D.model,epv=m.events_min/m.nparams;
+  document.getElementById('mq').innerHTML=
+   `<div><b>${m.n.toLocaleString()}</b><span class="note">records used</span></div>`+
+   `<div><b>${m.events_min.toLocaleString()}</b><span class="note">records in the smaller outcome group</span></div>`+
+   `<div><b>${m.auc.toFixed(2)}</b><span class="note">AUC (discrimination)</span></div>`+
+   `<div><b>${epv.toFixed(0)} <span class="badge ${epv>=10?'ok':'warn'}">${epv>=10?'enough':'thin'}</span></b><span class="note">events per model parameter (aim for 10 or more)</span></div>`;
+})();
+
+// calculator
+(function(){
+  const el=document.getElementById('calc');let h='';
+  D.cats.forEach((c,k)=>{h+=`<div class="calc-row"><div class="n">${c.label}</div><select data-c="${k}" style="width:100%">${c.levels.map((l,i)=>`<option value="${i}">${l}</option>`).join('')}</select><div></div></div>`});
+  D.nums.forEach((n,k)=>{h+=`<div class="calc-row"><div class="n">${n.label}</div><input type="range" data-n="${k}" min="${n.min}" max="${n.max}" step="${n.int?1:0.1}"><div class="val" id="v${k}"></div></div>`});
+  el.innerHTML=h;
+  function reset(){D.cats.forEach((c,k)=>{el.querySelector(`[data-c="${k}"]`).value=D.model.cat_mode[k]});D.nums.forEach((n,k)=>{const s=el.querySelector(`[data-n="${k}"]`);s.value=n.int?Math.round(n.mean):n.mean.toFixed(1)});calc()}
+  function calc(){
+    let z=D.model.intercept;
+    D.cats.forEach((c,k)=>{const i=+el.querySelector(`[data-c="${k}"]`).value;z+=D.model.cat_beta[k][i]});
+    D.nums.forEach((n,k)=>{const x=+el.querySelector(`[data-n="${k}"]`).value;document.getElementById('v'+k).textContent=x+(n.unit?' '+n.unit:'');z+=D.model.num_beta[k]*(x-n.mean)/n.sd});
+    const p=1/(1+Math.exp(-z));
+    document.getElementById('probBig').textContent=pct(p);
+    document.getElementById('probBar').style.width=(p*100)+'%';
+    document.getElementById('probNote').textContent=`Overall rate in this sample: ${pct(D.model.base_rate)}`;
+  }
+  el.addEventListener('input',calc);document.getElementById('reset').onclick=reset;reset();
+})();
+
+document.getElementById('dl').onclick=()=>{
+  const R=rows();const hdr=['period',...D.cats.map(c=>c.key),...D.nums.map(n=>n.key),D.outcomeKey];
+  const lines=[hdr.join(',')].concat(R.map(x=>[D.months[x[0]],...D.cats.map((c,k)=>'"'+c.levels[x[1+k]]+'"'),...D.nums.map((n,k)=>x[1+nC+k]),x[yi]].join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='filtered_mock_data.csv';a.click();
+};
+render();
+</script>
+</body>
+</html>
